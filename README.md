@@ -95,6 +95,6 @@ I used AI assistants for coding help and for reading the invoices. The full acco
 
 ## Demo: <link to a 3–5 minute video>
 
-Live link: <your Vercel link> (access code: <code>)
+Live link: <https://invoice-checker-sigma.vercel.app/>
 
 Suggested flow: upload `clean_01`, approve it; upload `messy_05` (duplicate, blocked); `messy_04` (wrong total); `messy_06` (ambiguous date, ack gate); `messy_08` (photo with stamp); then show Clear history, Undo and CSV export; reload and re-upload `clean_01` to show the memory.

@@ -69,12 +69,38 @@ export class ExtractionError extends Error {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Models to try, in order. Each model has its own free-tier quota, so if one is rate limited we move to the next.
+// Set GEMINI_MODEL to choose the first one. Set GEMINI_FALLBACK_MODELS (comma separated) to change the others.
+function modelChain(): string[] {
+  const first = process.env.GEMINI_MODEL?.trim() || "gemini-flash-lite-latest";
+  const fallbacks = (process.env.GEMINI_FALLBACK_MODELS || "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-flash-lite-latest")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  return Array.from(new Set([first, ...fallbacks]));
+}
+
 export async function extractWithGemini(bytes: Buffer, mime: string): Promise<Extraction> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new ExtractionError("GEMINI_API_KEY is not set on the server.", 500);
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  const body = {
+
+  // Total time allowed for all attempts. Keep below the host's limit (route.ts sets maxDuration = 60).
+  const budgetMs = Number(process.env.GEMINI_TIMEOUT_MS) || 55_000;
+  const started = Date.now();
+  const remaining = () => budgetMs - (Date.now() - started);
+
+  const generationConfig: Record<string, unknown> = {
+    temperature: 0,
+    responseMimeType: "application/json",
+    responseSchema: SCHEMA,
+  };
+  // Optional speed-up: GEMINI_THINKING_BUDGET=0 turns off "thinking" on models that support it (e.g. 2.5 flash).
+  // Left off by default because some models reject this setting.
+  if (process.env.GEMINI_THINKING_BUDGET !== undefined && process.env.GEMINI_THINKING_BUDGET !== "") {
+    generationConfig.thinkingConfig = { thinkingBudget: Number(process.env.GEMINI_THINKING_BUDGET) };
+  }
+
+  const body = JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM }] },
     contents: [
       {
@@ -85,39 +111,73 @@ export async function extractWithGemini(bytes: Buffer, mime: string): Promise<Ex
         ],
       },
     ],
-    generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: SCHEMA },
-  };
+    generationConfig,
+  });
 
+  const models = modelChain();
+  const ROUNDS = 2; // go through the whole list up to 2 times
   let lastErr = "";
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(body),
-    });
-    if (res.status === 429 || res.status >= 500) {
-      lastErr = `Model service returned ${res.status}`;
-      await sleep(1500 * 2 ** attempt);
-      continue;
+  let lastStatus = 503;
+
+  for (let round = 0; round < ROUNDS; round++) {
+    for (const model of models) {
+      if (remaining() < 3000) {
+        throw new ExtractionError(`${lastErr || "The model took too long"}. Try again in a minute.`, 503);
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+      let res: Response;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body,
+          signal: AbortSignal.timeout(Math.max(3000, remaining())),
+        });
+      } catch {
+        lastErr = `Model ${model} timed out`;
+        lastStatus = 504;
+        continue; // try the next model
+      }
+
+      // Rate limited, overloaded, or model name not found: move on to the next model straight away.
+      if (res.status === 429 || res.status >= 500 || res.status === 404) {
+        lastErr = `Model service returned ${res.status}`;
+        lastStatus = res.status === 404 ? 502 : 503;
+        console.warn(`[extract] ${model} -> ${res.status}, trying next model`);
+        continue;
+      }
+      if (!res.ok) {
+        // Don't echo the response body: it can contain request details.
+        throw new ExtractionError(`Model service rejected the request (${res.status}).`);
+      }
+
+      const json = (await res.json()) as {
+        candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+        promptFeedback?: { blockReason?: string };
+      };
+      if (json.promptFeedback?.blockReason) {
+        throw new ExtractionError(`The model declined to read this file (${json.promptFeedback.blockReason}).`);
+      }
+      const out = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
+      if (!out) {
+        lastErr = `Model ${model} returned nothing`;
+        lastStatus = 502;
+        continue;
+      }
+      try {
+        const result = coerceExtraction(JSON.parse(out));
+        console.log(`[extract] read by ${model} in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+        return result;
+      } catch {
+        lastErr = `Model ${model} returned invalid JSON`;
+        lastStatus = 502;
+        continue;
+      }
     }
-    if (!res.ok) {
-      // Don't echo the response body: it can contain request details.
-      throw new ExtractionError(`Model service rejected the request (${res.status}).`);
-    }
-    const json = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
-      promptFeedback?: { blockReason?: string };
-    };
-    if (json.promptFeedback?.blockReason) {
-      throw new ExtractionError(`The model declined to read this file (${json.promptFeedback.blockReason}).`);
-    }
-    const out = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
-    if (!out) throw new ExtractionError("The model returned nothing for this file.");
-    try {
-      return coerceExtraction(JSON.parse(out));
-    } catch {
-      throw new ExtractionError("The model returned something that was not valid JSON.");
-    }
+    // Every model failed this round. Short pause, then go round once more.
+    if (round < ROUNDS - 1 && remaining() > 6000) await sleep(2500);
   }
-  throw new ExtractionError(`${lastErr}. Try again in a minute (free tier rate limit).`, 503);
+
+  throw new ExtractionError(`${lastErr}. Try again in a minute (free tier rate limit).`, lastStatus);
 }

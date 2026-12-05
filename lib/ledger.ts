@@ -20,7 +20,20 @@ export function saveDecisions(d: Decision[]) {
   }
 }
 
-const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+export function clearDecisions() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* storage blocked: nothing to clear */
+  }
+}
+
+// Escape for CSV. Cells starting with = + - @ are prefixed with ' so Excel never runs invoice text as a formula.
+const esc = (v: unknown) => {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+};
 
 export function decisionsToCsv(d: Decision[]): string {
   const head = ["decided_at", "decision", "file", "vendor", "invoice_number", "invoice_date", "total", "currency", "edited_fields", "acknowledged_warnings"];

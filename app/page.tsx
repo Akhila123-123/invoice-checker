@@ -22,9 +22,24 @@ const known = (x: Extraction, source: KnownInvoice["source"], label: string, has
   label,
 });
 
+const money = (c: number | null | undefined) =>
+  c == null ? "—" : (c / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const statCard: React.CSSProperties = {
+  flex: "1 1 140px",
+  border: "1px solid rgba(128,128,128,0.35)",
+  borderRadius: 10,
+  padding: "10px 14px",
+};
+const statNum: React.CSSProperties = { fontSize: 24, fontWeight: 700, lineHeight: 1.2 };
+const statLabel: React.CSSProperties = { fontSize: 12, opacity: 0.7 };
+
 export default function Page() {
   const [items, setItems] = useState<Item[]>([]);
   const [decisions, setDecisions] = useState<Decision[]>([]);
+  const [cleared, setCleared] = useState<Decision[] | null>(null); // holds cleared history so it can be undone
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "approved" | "rejected">("all");
   const [over, setOver] = useState(false);
   const [code, setCode] = useState("");
   const [needCode, setNeedCode] = useState(false);
@@ -108,14 +123,51 @@ export default function Page() {
   const remove = (id: string) => setItems((cur) => cur.filter((i) => i.id !== id));
 
   const exportCsv = () => {
-    const url = URL.createObjectURL(new Blob([decisionsToCsv(decisions)], { type: "text/csv" }));
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + decisionsToCsv(decisions)], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url; a.download = "invoice-decisions.csv"; a.click();
     URL.revokeObjectURL(url);
   };
 
+  // Clear history, with an Undo that lasts until the page is reloaded.
+  const clearHistory = () => {
+    if (!confirm("Clear all history?\n\nYou can undo this until you reload the page.\nWhile it is cleared, duplicate detection will NOT remember these invoices.")) return;
+    setCleared(decisions);
+    setDecisions([]);
+  };
+  const undoClear = () => {
+    if (!cleared) return;
+    setDecisions((cur) => {
+      const ids = new Set(cur.map((d) => d.id));
+      return [...cleared.filter((d) => !ids.has(d.id)), ...cur];
+    });
+    setCleared(null);
+  };
+
   const approvedCount = decisions.filter((d) => d.decision === "approved").length;
+  const rejectedCount = decisions.filter((d) => d.decision === "rejected").length;
+  const withWarnings = decisions.filter((d) => d.decision === "approved" && d.acknowledgedCodes.length > 0).length;
+  const edited = decisions.filter((d) => d.editedFields.length > 0).length;
   const demo = items.some((i) => i.mode === "demo");
+
+  const approvedValue = useMemo(() => {
+    const byCur = new Map<string, number>();
+    for (const d of decisions) {
+      if (d.decision !== "approved" || d.totalCents == null) continue;
+      const cur = d.currency || "";
+      byCur.set(cur, (byCur.get(cur) ?? 0) + d.totalCents);
+    }
+    const parts = Array.from(byCur.entries()).map(([cur, c]) => `${cur} ${money(c)}`.trim());
+    return parts.length ? parts.join(" · ") : "—";
+  }, [decisions]);
+
+  const history = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...decisions]
+      .filter((d) => statusFilter === "all" || d.decision === statusFilter)
+      .filter((d) => !q || [d.vendorName, d.invoiceNumber, d.fileName].some((v) => (v ?? "").toLowerCase().includes(q)))
+      .sort((a, b) => b.at.localeCompare(a.at));
+  }, [decisions, query, statusFilter]);
 
   return (
     <main>
@@ -151,15 +203,84 @@ export default function Page() {
       )}
       {demo && <div className="banner">Demo mode: results for the bundled sample files are canned, not read by AI.</div>}
 
+      {/* Summary strip */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, margin: "16px 0" }}>
+        <div style={statCard}><div style={statNum}>{items.length}</div><div style={statLabel}>Invoices this session</div></div>
+        <div style={statCard}><div style={{ ...statNum, color: "#1a9d4b" }}>{approvedCount}</div><div style={statLabel}>Approved</div></div>
+        <div style={statCard}><div style={{ ...statNum, color: "#d33" }}>{rejectedCount}</div><div style={statLabel}>Rejected</div></div>
+        <div style={statCard}><div style={{ ...statNum, color: "#d98a00" }}>{withWarnings}</div><div style={statLabel}>Approved after a warning</div></div>
+        <div style={statCard}><div style={statNum}>{edited}</div><div style={statLabel}>Decisions with edited fields</div></div>
+        <div style={{ ...statCard, flex: "2 1 220px" }}><div style={{ ...statNum, fontSize: 18 }}>{approvedValue}</div><div style={statLabel}>Total value approved</div></div>
+      </div>
+
       <div className="toolbar">
         <span className="sub" style={{ margin: 0 }}>
           {items.length} in this session · {approvedCount} approved on this browser
         </span>
         <span className="row">
           <button onClick={exportCsv} disabled={decisions.length === 0}>Export decisions (CSV)</button>
-          <button onClick={() => { if (confirm("Forget all approved invoices on this browser? Duplicate detection will stop remembering them.")) setDecisions([]); }} disabled={decisions.length === 0}>Clear history</button>
+          <button onClick={clearHistory} disabled={decisions.length === 0}>Clear history</button>
+          {cleared && cleared.length > 0 && (
+            <button className="primary" onClick={undoClear}>Undo clear ({cleared.length})</button>
+          )}
         </span>
       </div>
+
+      {/* History panel */}
+      <details style={{ margin: "12px 0" }} open={decisions.length > 0}>
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Decision history ({decisions.length})</summary>
+        {decisions.length === 0 ? (
+          <p className="sub">
+            No decisions yet. Approve or reject an invoice and it will appear here.
+            {cleared && cleared.length > 0 ? " History was cleared: use “Undo clear” above to bring it back." : ""}
+          </p>
+        ) : (
+          <div style={{ marginTop: 8 }}>
+            <div className="row" style={{ marginBottom: 8 }}>
+              <input style={{ width: 240 }} placeholder="Search vendor, number or file" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "approved" | "rejected")}>
+                <option value="all">All</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+                <thead>
+                  <tr style={{ textAlign: "left", borderBottom: "1px solid rgba(128,128,128,0.4)" }}>
+                    <th style={{ padding: 6 }}>When</th>
+                    <th style={{ padding: 6 }}>Decision</th>
+                    <th style={{ padding: 6 }}>Vendor</th>
+                    <th style={{ padding: 6 }}>Invoice no.</th>
+                    <th style={{ padding: 6, textAlign: "right" }}>Total</th>
+                    <th style={{ padding: 6 }}>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map((d) => (
+                    <tr key={d.id} style={{ borderBottom: "1px solid rgba(128,128,128,0.2)" }}>
+                      <td style={{ padding: 6, whiteSpace: "nowrap" }}>{new Date(d.at).toLocaleString()}</td>
+                      <td style={{ padding: 6, fontWeight: 600, color: d.decision === "approved" ? "#1a9d4b" : "#d33" }}>
+                        {d.decision === "approved" ? "✓ Approved" : "✕ Rejected"}
+                      </td>
+                      <td style={{ padding: 6 }}>{d.vendorName ?? "?"}</td>
+                      <td style={{ padding: 6 }}>{d.invoiceNumber ?? "?"}</td>
+                      <td style={{ padding: 6, textAlign: "right", whiteSpace: "nowrap" }}>{d.currency ?? ""} {money(d.totalCents)}</td>
+                      <td style={{ padding: 6, fontSize: 12, opacity: 0.8 }}>
+                        {d.editedFields.length > 0 ? `Edited: ${d.editedFields.join(", ")}. ` : ""}
+                        {d.acknowledgedCodes.length > 0 ? `Warnings acknowledged: ${d.acknowledgedCodes.join(", ")}.` : ""}
+                      </td>
+                    </tr>
+                  ))}
+                  {history.length === 0 && (
+                    <tr><td colSpan={6} style={{ padding: 10, opacity: 0.7 }}>Nothing matches your search.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </details>
 
       {items.map((it) => (
         <InvoiceCard key={it.id} item={it} known={knownFor(it.id)} onPatch={patch} onApprove={(id, v) => decide(id, "approved", v)} onReject={(id) => decide(id, "rejected")} onUndo={undo} onRetry={retry} onRemove={remove} />

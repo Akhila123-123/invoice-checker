@@ -1,5 +1,5 @@
 /* ============================================================
-   Apple-style theme (added at the bottom, overrides earlier rules)
+   Apple Store inspired theme (final block, overrides the ones above)
    ============================================================ */
 :root {
   --bg1: #f5f5f7;
@@ -13,7 +13,12 @@
   --good: #1d8f3f;
   --warn: #b25e00;
   --bad: #d70015;
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --shadow: none;
+  --nav-bg: rgba(251, 251, 253, 0.8);
+  --btn-bg: rgba(0, 0, 0, 0.06);
+  --r-lg: 28px;
+  --r-md: 20px;
+  --r-sm: 12px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -23,38 +28,68 @@
     --ink: #f5f5f7;
     --muted: #a1a1a6;
     --panel: #1c1c1e;
-    --line: rgba(255, 255, 255, 0.12);
+    --line: rgba(255, 255, 255, 0.14);
     --brand1: #2997ff;
     --brand2: #2997ff;
     --good: #30d158;
     --warn: #ff9f0a;
     --bad: #ff453a;
-    --shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    --nav-bg: rgba(22, 22, 23, 0.8);
+    --btn-bg: rgba(255, 255, 255, 0.14);
     color-scheme: dark;
   }
 }
 
+html { scroll-behavior: smooth; }
 body {
   background: var(--bg1);
   background-attachment: initial;
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
-  letter-spacing: -0.01em;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  letter-spacing: -0.012em;
   line-height: 1.47;
 }
 
-main {
-  max-width: 980px;
-  padding: 56px 24px 110px;
+/* Top bar, like the Apple nav */
+body::before {
+  content: "Invoice Checker";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+/* Small grey footer */
+body::after {
+  content: "The AI reads the invoice. Plain rules decide what is safe to approve.";
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 16px 48px;
 }
 
-/* Title: plain, large, confident (no gradient) */
+main {
+  max-width: 1020px;
+  padding: 92px 24px 40px;
+}
+
+/* Big headline, grey sub line */
 main > h1 {
-  font-size: clamp(34px, 5.5vw, 56px);
+  font-size: clamp(36px, 6vw, 64px);
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   line-height: 1.05;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   color: var(--ink);
   background: none;
   -webkit-background-clip: initial;
@@ -62,150 +97,115 @@ main > h1 {
 }
 main > h1::before { content: none; }
 .sub {
-  font-size: 19px;
+  font-size: clamp(17px, 2.2vw, 21px);
+  line-height: 1.38;
   color: var(--muted);
-  margin: 0 0 28px;
+  margin: 0 0 32px;
 }
 
-/* Panels */
+/* Tiles */
 .help,
 .toolbar,
 main > details:not(.help),
 .card {
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
+  border: none;
+  border-radius: var(--r-md);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.help { padding: 14px 20px; }
-.help summary { font-weight: 600; color: var(--brand1); }
-.legend { font-size: 15px; gap: 10px; }
+.help { padding: 16px 24px; }
+.help summary { font-size: 17px; font-weight: 600; color: var(--brand1); }
+.legend { font-size: 15px; gap: 12px; }
+.toolbar { padding: 14px 20px; margin: 16px 0; }
+main > details:not(.help) { padding: 20px 24px; margin: 16px 0; }
+main > details:not(.help) > summary {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
 
-/* Upload area */
+/* Summary numbers (they are styled inline in page.tsx, so override with !important) */
+main > div[style*="display: flex"] { gap: 12px !important; margin: 24px 0 !important; }
+main > div[style*="display: flex"] > div {
+  background: var(--panel) !important;
+  border: none !important;
+  border-radius: var(--r-md) !important;
+  padding: 18px 20px !important;
+  box-shadow: none !important;
+}
+main > div[style*="display: flex"] > div > div:first-child {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em;
+}
+
+/* Upload tile */
 .drop {
-  padding: 44px 24px;
-  border: 1.5px dashed rgba(0, 113, 227, 0.45);
-  border-radius: 22px;
+  padding: 56px 24px;
+  margin: 24px 0;
   background: var(--panel);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-lg);
   box-shadow: none;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
   color: var(--muted);
+  font-size: 17px;
 }
 .drop::before {
   content: "↑";
-  width: 48px;
-  height: 48px;
-  line-height: 46px;
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--brand1);
-  background: rgba(0, 113, 227, 0.1);
+  width: 56px; height: 56px; line-height: 54px;
+  font-size: 26px; font-weight: 600;
+  color: #fff;
+  background: var(--brand1);
   animation: none;
 }
-.drop.over {
-  transform: none;
-  background: rgba(0, 113, 227, 0.07);
-  border-color: var(--brand1);
-}
+.drop:hover { border-color: var(--brand1); }
+.drop.over { transform: none; background: rgba(0, 113, 227, 0.08); border-color: var(--brand1); }
 
-/* Buttons: pill shaped like Apple's */
+/* Pill buttons */
 button {
-  font-weight: 500;
   font-size: 15px;
-  padding: 9px 18px;
-  border-radius: 980px;
-  background: rgba(0, 0, 0, 0.05);
+  font-weight: 500;
+  padding: 10px 20px;
   border: none;
+  border-radius: 980px;
+  background: var(--btn-bg);
   color: var(--ink);
   box-shadow: none;
-}
-@media (prefers-color-scheme: dark) {
-  button { background: rgba(255, 255, 255, 0.12); }
 }
 button:hover:not(:disabled) {
   transform: none;
   box-shadow: none;
-  background: rgba(0, 113, 227, 0.12);
+  background: rgba(0, 113, 227, 0.14);
   color: var(--brand1);
 }
-button.primary {
-  background: var(--brand1);
-  color: #fff;
-  box-shadow: none;
-}
+button.primary { background: var(--brand1); color: #fff; box-shadow: none; }
 button.primary:hover:not(:disabled) { background: #0077ed; color: #fff; }
+button:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; }
 
 /* Fields */
 input, select, textarea {
-  border-radius: 10px;
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  font-size: 15px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
   background: var(--panel);
-  padding: 8px 12px;
-}
-@media (prefers-color-scheme: dark) {
-  input, select, textarea { border-color: rgba(255, 255, 255, 0.2); }
+  color: var(--ink);
 }
 input:focus, select:focus, textarea:focus {
+  outline: none;
   border-color: var(--brand1);
   box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.22);
 }
 
-/* Banners */
-.banner {
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--warn);
-  background: var(--panel);
-}
-
-/* ---------- Invoice preview: no more giant images ---------- */
-main img {
-  display: block;
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  max-height: 360px;
-  object-fit: contain;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #fff;
-}
-main iframe, main embed, main object {
-  display: block;
-  width: 100%;
-  height: min(420px, 55vh);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
-
-/* Tables (decision history) */
-table { font-size: 14px; }
-table th {
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-}
-table td { border-bottom: 1px solid var(--line); }
-table tbody tr:hover { background: rgba(0, 113, 227, 0.05); }
-
-/* Gentler motion */
-.card { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-}
-/* Checkbox fix */
-input[type="checkbox"],
-input[type="radio"] {
+/* Checkbox fix (earlier input styles had squashed it) */
+input[type="checkbox"], input[type="radio"] {
   appearance: auto;
   -webkit-appearance: auto;
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
+  width: 18px; height: 18px; min-width: 18px;
   padding: 0;
   margin: 0 8px 0 0;
   border-radius: 4px;
@@ -214,4 +214,51 @@ input[type="radio"] {
   accent-color: var(--brand1);
   vertical-align: middle;
   cursor: pointer;
+}
+
+/* Banners */
+.banner {
+  background: var(--panel);
+  border: none;
+  border-left: 4px solid var(--warn);
+  border-radius: var(--r-sm);
+}
+
+/* Invoice preview: never huge */
+main img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: #fff;
+}
+main iframe, main embed, main object {
+  display: block;
+  width: 100%;
+  height: min(420px, 55vh);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+}
+
+/* History table */
+table { font-size: 15px; }
+table th { font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+table td { border-bottom: 1px solid var(--line); }
+table tbody tr:hover { background: rgba(0, 113, 227, 0.05); }
+
+/* Motion */
+.card { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 734px) {
+  main { padding: 80px 16px 24px; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .drop { padding: 40px 16px; }
 }

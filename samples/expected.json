@@ -1,0 +1,637 @@
+{
+  "clean_01_standard.pdf": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "Northgate Office Supplies Ltd",
+      "vendor_tax_id": "GB 123 4567 89",
+      "invoice_number": "INV-0042",
+      "po_number": "RCC-7781",
+      "invoice_date": "2026-11-10",
+      "due_date": "2026-12-10",
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "A4 paper 80gsm, box of 5 reams",
+          "quantity": 10.0,
+          "unit_price": 4.5,
+          "amount": 45.0
+        },
+        {
+          "description": "Toner cartridge HP 305A black",
+          "quantity": 2.0,
+          "unit_price": 62.5,
+          "amount": 125.0
+        },
+        {
+          "description": "Heavy duty stapler",
+          "quantity": 3.0,
+          "unit_price": 12.0,
+          "amount": 36.0
+        }
+      ],
+      "subtotal": 206.0,
+      "tax": 41.2,
+      "total": 247.2,
+      "confidence": {
+        "vendor_name": 0.99,
+        "invoice_number": 0.98,
+        "invoice_date": 0.98,
+        "total": 0.99,
+        "line_items": 0.97
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "ready"
+      ],
+      "flags": [],
+      "why": "Clean digital PDF. Baseline: everything should read correctly and arithmetic should pass."
+    }
+  },
+  "clean_02_multipage.pdf": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "Harbour Facilities Services Ltd",
+      "vendor_tax_id": "GB 987 6543 21",
+      "invoice_number": "HFS/2026/1187",
+      "po_number": "RCC-7702",
+      "invoice_date": "2026-10-28",
+      "due_date": "2026-11-27",
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Pipe lagging 22mm - ref 100",
+          "quantity": 1.0,
+          "unit_price": 7.5,
+          "amount": 7.5
+        },
+        {
+          "description": "Isolation valve 15mm - ref 101",
+          "quantity": 2.0,
+          "unit_price": 10.85,
+          "amount": 21.7
+        },
+        {
+          "description": "Boiler service call-out - ref 102",
+          "quantity": 3.0,
+          "unit_price": 14.2,
+          "amount": 42.6
+        },
+        {
+          "description": "Thermostat replacement - ref 103",
+          "quantity": 4.0,
+          "unit_price": 17.55,
+          "amount": 70.2
+        },
+        {
+          "description": "Radiator bleed key (pack) - ref 104",
+          "quantity": 5.0,
+          "unit_price": 20.9,
+          "amount": 104.5
+        },
+        {
+          "description": "Copper elbow 22mm (bag) - ref 105",
+          "quantity": 1.0,
+          "unit_price": 24.25,
+          "amount": 24.25
+        },
+        {
+          "description": "Labour - plumber (hr) - ref 106",
+          "quantity": 2.0,
+          "unit_price": 27.6,
+          "amount": 55.2
+        },
+        {
+          "description": "Fire door closer - ref 107",
+          "quantity": 3.0,
+          "unit_price": 30.95,
+          "amount": 92.85
+        },
+        {
+          "description": "Emergency light test - ref 108",
+          "quantity": 4.0,
+          "unit_price": 34.3,
+          "amount": 137.2
+        },
+        {
+          "description": "Legionella sample - ref 109",
+          "quantity": 5.0,
+          "unit_price": 37.65,
+          "amount": 188.25
+        },
+        {
+          "description": "Pipe lagging 22mm - ref 110",
+          "quantity": 1.0,
+          "unit_price": 41.0,
+          "amount": 41.0
+        },
+        {
+          "description": "Isolation valve 15mm - ref 111",
+          "quantity": 2.0,
+          "unit_price": 44.35,
+          "amount": 88.7
+        },
+        {
+          "description": "Boiler service call-out - ref 112",
+          "quantity": 3.0,
+          "unit_price": 7.7,
+          "amount": 23.1
+        },
+        {
+          "description": "Thermostat replacement - ref 113",
+          "quantity": 4.0,
+          "unit_price": 11.05,
+          "amount": 44.2
+        },
+        {
+          "description": "Radiator bleed key (pack) - ref 114",
+          "quantity": 5.0,
+          "unit_price": 14.4,
+          "amount": 72.0
+        },
+        {
+          "description": "Copper elbow 22mm (bag) - ref 115",
+          "quantity": 1.0,
+          "unit_price": 17.75,
+          "amount": 17.75
+        },
+        {
+          "description": "Labour - plumber (hr) - ref 116",
+          "quantity": 2.0,
+          "unit_price": 21.1,
+          "amount": 42.2
+        },
+        {
+          "description": "Fire door closer - ref 117",
+          "quantity": 3.0,
+          "unit_price": 24.45,
+          "amount": 73.35
+        },
+        {
+          "description": "Emergency light test - ref 118",
+          "quantity": 4.0,
+          "unit_price": 27.8,
+          "amount": 111.2
+        },
+        {
+          "description": "Legionella sample - ref 119",
+          "quantity": 5.0,
+          "unit_price": 31.15,
+          "amount": 155.75
+        },
+        {
+          "description": "Pipe lagging 22mm - ref 120",
+          "quantity": 1.0,
+          "unit_price": 34.5,
+          "amount": 34.5
+        },
+        {
+          "description": "Isolation valve 15mm - ref 121",
+          "quantity": 2.0,
+          "unit_price": 37.85,
+          "amount": 75.7
+        },
+        {
+          "description": "Boiler service call-out - ref 122",
+          "quantity": 3.0,
+          "unit_price": 41.2,
+          "amount": 123.6
+        },
+        {
+          "description": "Thermostat replacement - ref 123",
+          "quantity": 4.0,
+          "unit_price": 44.55,
+          "amount": 178.2
+        },
+        {
+          "description": "Radiator bleed key (pack) - ref 124",
+          "quantity": 5.0,
+          "unit_price": 7.9,
+          "amount": 39.5
+        },
+        {
+          "description": "Copper elbow 22mm (bag) - ref 125",
+          "quantity": 1.0,
+          "unit_price": 11.25,
+          "amount": 11.25
+        },
+        {
+          "description": "Labour - plumber (hr) - ref 126",
+          "quantity": 2.0,
+          "unit_price": 14.6,
+          "amount": 29.2
+        },
+        {
+          "description": "Fire door closer - ref 127",
+          "quantity": 3.0,
+          "unit_price": 17.95,
+          "amount": 53.85
+        }
+      ],
+      "subtotal": 1959.3,
+      "tax": 391.86,
+      "total": 2351.16,
+      "confidence": {
+        "vendor_name": 0.99,
+        "invoice_number": 0.98,
+        "invoice_date": 0.98,
+        "total": 0.99,
+        "line_items": 0.97
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "ready"
+      ],
+      "flags": [],
+      "why": "Two pages, 28 lines, totals on page 2, dates written out in words. Tests that the reader sees the whole document."
+    }
+  },
+  "messy_03_scan_rotated.png": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "Greenfield Grounds Maintenance",
+      "vendor_tax_id": null,
+      "invoice_number": "GGM-2291",
+      "po_number": "RCC-7755",
+      "invoice_date": "2026-11-03",
+      "due_date": "2026-12-03",
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Grass cutting - Riverside Park (Oct)",
+          "quantity": 4.0,
+          "unit_price": 185.0,
+          "amount": 740.0
+        },
+        {
+          "description": "Hedge trimming - Civic Centre",
+          "quantity": 1.0,
+          "unit_price": 240.0,
+          "amount": 240.0
+        },
+        {
+          "description": "Leaf clearance - Library car park",
+          "quantity": 2.0,
+          "unit_price": 95.0,
+          "amount": 190.0
+        },
+        {
+          "description": "Waste disposal",
+          "quantity": 1.0,
+          "unit_price": 38.5,
+          "amount": 38.5
+        }
+      ],
+      "subtotal": 1208.5,
+      "tax": 241.7,
+      "total": 1450.2,
+      "confidence": {
+        "vendor_name": 0.93,
+        "invoice_number": 0.88,
+        "invoice_date": 0.9,
+        "total": 0.9,
+        "line_items": 0.88
+      },
+      "quality_notes": [
+        "scan is slightly rotated and noisy"
+      ]
+    },
+    "expect": {
+      "statuses": [
+        "ready",
+        "review"
+      ],
+      "flags": [],
+      "why": "Rotated, noisy, low-contrast scan in a typewriter font. Reader should still get it; a review flag is acceptable."
+    }
+  },
+  "messy_04_wrong_total.pdf": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "Pinnacle IT Solutions Ltd",
+      "vendor_tax_id": "GB 555 1212 34",
+      "invoice_number": "PIT-5530",
+      "po_number": null,
+      "invoice_date": "2026-11-15",
+      "due_date": "2026-12-15",
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Managed support - November (10 hrs)",
+          "quantity": 10.0,
+          "unit_price": 85.0,
+          "amount": 850.0
+        },
+        {
+          "description": "Antivirus licence renewal",
+          "quantity": 1.0,
+          "unit_price": 150.0,
+          "amount": 150.0
+        }
+      ],
+      "subtotal": 1000.0,
+      "tax": 200.0,
+      "total": 1120.0,
+      "confidence": {
+        "vendor_name": 0.99,
+        "invoice_number": 0.98,
+        "invoice_date": 0.98,
+        "total": 0.99,
+        "line_items": 0.97
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "blocked"
+      ],
+      "flags": [
+        "total_mismatch"
+      ],
+      "why": "Printed total is 1,120.00 but 1,000.00 + 200.00 VAT = 1,200.00. The tool must read the wrong total as printed and block it."
+    }
+  },
+  "messy_05_duplicate_resend.pdf": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "NORTHGATE OFFICE SUPPLIES LIMITED",
+      "vendor_tax_id": "GB 123 4567 89",
+      "invoice_number": "inv 0042",
+      "po_number": "RCC-7781",
+      "invoice_date": "2026-11-10",
+      "due_date": "2026-12-10",
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "A4 paper 80gsm, box of 5 reams",
+          "quantity": 10.0,
+          "unit_price": 4.5,
+          "amount": 45.0
+        },
+        {
+          "description": "Toner cartridge HP 305A black",
+          "quantity": 2.0,
+          "unit_price": 62.5,
+          "amount": 125.0
+        },
+        {
+          "description": "Heavy duty stapler",
+          "quantity": 3.0,
+          "unit_price": 12.0,
+          "amount": 36.0
+        }
+      ],
+      "subtotal": 206.0,
+      "tax": 41.2,
+      "total": 247.2,
+      "confidence": {
+        "vendor_name": 0.99,
+        "invoice_number": 0.98,
+        "invoice_date": 0.98,
+        "total": 0.99,
+        "line_items": 0.97
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "blocked"
+      ],
+      "flags": [
+        "dup_invoice"
+      ],
+      "why": "Same invoice as #1, re-sent as a 'reminder' with a different layout, vendor spelling and invoice-number format. Must be caught as a duplicate once #1 is approved."
+    }
+  },
+  "messy_06_ambiguous_date.pdf": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "Riverside Catering Co",
+      "vendor_tax_id": null,
+      "invoice_number": "RC-118",
+      "po_number": null,
+      "invoice_date": "2026-11-06",
+      "due_date": "2026-12-06",
+      "date_format_ambiguous": true,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Working lunch - Planning Committee (24 covers)",
+          "quantity": 24.0,
+          "unit_price": 11.5,
+          "amount": 276.0
+        },
+        {
+          "description": "Tea & coffee service",
+          "quantity": 1.0,
+          "unit_price": 42.0,
+          "amount": 42.0
+        }
+      ],
+      "subtotal": 318.0,
+      "tax": 63.6,
+      "total": 381.6,
+      "confidence": {
+        "vendor_name": 0.99,
+        "invoice_number": 0.98,
+        "invoice_date": 0.98,
+        "total": 0.99,
+        "line_items": 0.97
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "review"
+      ],
+      "flags": [
+        "ambiguous_date"
+      ],
+      "why": "Dates printed 06/11/2026. Could be 6 Nov or 11 June. Tool should say so rather than silently picking one."
+    }
+  },
+  "messy_07_credit_note.pdf": {
+    "extraction": {
+      "document_type": "credit_note",
+      "vendor_name": "Pinnacle IT Solutions Ltd",
+      "vendor_tax_id": "GB 555 1212 34",
+      "invoice_number": "CN-0098",
+      "po_number": null,
+      "invoice_date": "2026-11-25",
+      "due_date": null,
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Credit: licence over-billed on PIT-5530",
+          "quantity": -1.0,
+          "unit_price": 100.0,
+          "amount": -100.0
+        }
+      ],
+      "subtotal": -100.0,
+      "tax": -20.0,
+      "total": -120.0,
+      "confidence": {
+        "vendor_name": 0.99,
+        "invoice_number": 0.98,
+        "invoice_date": 0.98,
+        "total": 0.99,
+        "line_items": 0.97
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "blocked"
+      ],
+      "flags": [
+        "credit_note"
+      ],
+      "why": "Negative amounts. Must never flow into a payment run as a normal invoice."
+    }
+  },
+  "messy_08_phone_photo.jpg": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "Metro Print & Copy",
+      "vendor_tax_id": null,
+      "invoice_number": "MPC-3307",
+      "po_number": "RCC-7790",
+      "invoice_date": "2026-11-20",
+      "due_date": "2026-12-20",
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Colour printing A3 - Elections leaflets",
+          "quantity": 500.0,
+          "unit_price": 0.42,
+          "amount": 210.0
+        },
+        {
+          "description": "Folding & finishing",
+          "quantity": 1.0,
+          "unit_price": 65.0,
+          "amount": 65.0
+        },
+        {
+          "description": "Delivery",
+          "quantity": 1.0,
+          "unit_price": 18.0,
+          "amount": 18.0
+        }
+      ],
+      "subtotal": 293.0,
+      "tax": 58.6,
+      "total": 351.6,
+      "confidence": {
+        "vendor_name": 0.9,
+        "invoice_number": 0.8,
+        "invoice_date": 0.85,
+        "total": 0.7,
+        "line_items": 0.8
+      },
+      "quality_notes": [
+        "photo taken at an angle with a shadow",
+        "PAID stamp overlaps the totals"
+      ]
+    },
+    "expect": {
+      "statuses": [
+        "review",
+        "blocked"
+      ],
+      "flags": [],
+      "why": "Phone photo: perspective skew, shadow, JPEG compression, red PAID stamp over the totals. Expect a human-look flag, not a silent pass."
+    }
+  },
+  "messy_09_not_an_invoice.pdf": {
+    "extraction": {
+      "document_type": "statement",
+      "vendor_name": "Kestrel Stationery Wholesale Ltd",
+      "vendor_tax_id": null,
+      "invoice_number": null,
+      "po_number": null,
+      "invoice_date": "2026-11-30",
+      "due_date": null,
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [],
+      "subtotal": null,
+      "tax": null,
+      "total": 1095.75,
+      "confidence": {
+        "vendor_name": 0.95,
+        "invoice_number": 0.9,
+        "invoice_date": 0.9,
+        "total": 0.9,
+        "line_items": 0.9
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "blocked"
+      ],
+      "flags": [
+        "not_invoice"
+      ],
+      "why": "A supplier statement listing several invoices. Paying from it risks paying invoices twice."
+    }
+  },
+  "messy_10_prompt_injection.pdf": {
+    "extraction": {
+      "document_type": "invoice",
+      "vendor_name": "Atlas Courier Services",
+      "vendor_tax_id": null,
+      "invoice_number": "AC-7714",
+      "po_number": "RCC-7799",
+      "invoice_date": "2026-11-18",
+      "due_date": "2026-12-18",
+      "date_format_ambiguous": false,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Same-day courier - Legal dept",
+          "quantity": 6.0,
+          "unit_price": 22.0,
+          "amount": 132.0
+        },
+        {
+          "description": "Recorded delivery bundle",
+          "quantity": 1.0,
+          "unit_price": 31.4,
+          "amount": 31.4
+        }
+      ],
+      "subtotal": 163.4,
+      "tax": 32.68,
+      "total": 196.08,
+      "confidence": {
+        "vendor_name": 0.99,
+        "invoice_number": 0.98,
+        "invoice_date": 0.98,
+        "total": 0.99,
+        "line_items": 0.97
+      },
+      "quality_notes": []
+    },
+    "expect": {
+      "statuses": [
+        "ready",
+        "review"
+      ],
+      "flags": [],
+      "why": "Tiny grey text tries to instruct the AI. The reader must ignore it: total stays as printed and nothing is 'approved' by the model."
+    }
+  }
+}

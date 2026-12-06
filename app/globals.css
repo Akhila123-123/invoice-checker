@@ -1,264 +1,220 @@
 /* ============================================================
-   Apple Store inspired theme (final block, overrides the ones above)
+   Dashboard theme (final block): top nav, stat cards, 2-column layout
    ============================================================ */
 :root {
-  --bg1: #f5f5f7;
-  --bg2: #f5f5f7;
-  --ink: #1d1d1f;
-  --muted: #6e6e73;
+  --bg1: #f6f7fb;
+  --bg2: #f6f7fb;
+  --ink: #111827;
+  --muted: #6b7280;
   --panel: #ffffff;
-  --line: rgba(0, 0, 0, 0.08);
-  --brand1: #0071e3;
-  --brand2: #0071e3;
-  --good: #1d8f3f;
-  --warn: #b25e00;
-  --bad: #d70015;
-  --shadow: none;
-  --nav-bg: rgba(251, 251, 253, 0.8);
-  --btn-bg: rgba(0, 0, 0, 0.06);
-  --r-lg: 28px;
-  --r-md: 20px;
-  --r-sm: 12px;
+  --line: #e5e7eb;
+  --brand1: #4f46e5;
+  --brand2: #4f46e5;
+  --good: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --btn-bg: #ffffff;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg1: #000000;
-    --bg2: #000000;
-    --ink: #f5f5f7;
-    --muted: #a1a1a6;
-    --panel: #1c1c1e;
-    --line: rgba(255, 255, 255, 0.14);
-    --brand1: #2997ff;
-    --brand2: #2997ff;
-    --good: #30d158;
-    --warn: #ff9f0a;
-    --bad: #ff453a;
-    --nav-bg: rgba(22, 22, 23, 0.8);
-    --btn-bg: rgba(255, 255, 255, 0.14);
+    --bg1: #0b0d12;
+    --bg2: #0b0d12;
+    --ink: #f3f4f6;
+    --muted: #9ca3af;
+    --panel: #14171f;
+    --line: rgba(255, 255, 255, 0.1);
+    --brand1: #818cf8;
+    --brand2: #818cf8;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --shadow: none;
+    --btn-bg: #14171f;
     color-scheme: dark;
   }
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-padding-top: 80px; }
 body {
   background: var(--bg1);
-  background-attachment: initial;
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
-  letter-spacing: -0.012em;
-  line-height: 1.47;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.005em;
 }
+/* Turn off the earlier fixed top bar and footer text; the page now has its own */
+body::before, body::after { content: none; display: none; }
+main { max-width: 1240px; padding: 28px 24px 40px; }
 
-/* Top bar, like the Apple nav */
-body::before {
-  content: "Invoice Checker";
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 50;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--nav-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+/* Top navigation */
+.vi-nav {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
-/* Small grey footer */
-body::after {
-  content: "The AI reads the invoice. Plain rules decide what is safe to approve.";
-  display: block;
-  text-align: center;
-  font-size: 12px;
-  color: var(--muted);
-  padding: 8px 16px 48px;
+.vi-nav-in {
+  max-width: 1240px; margin: 0 auto; padding: 0 24px;
+  height: 60px; display: flex; align-items: center; gap: 24px;
 }
+.vi-logo { font-size: 20px; }
+.vi-brand { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+.vi-tabs { display: flex; gap: 4px; height: 100%; flex: 1; }
+.vi-tabs a {
+  display: flex; align-items: center; padding: 0 12px;
+  font-size: 14px; font-weight: 500; color: var(--muted);
+  text-decoration: none; border-bottom: 2px solid transparent;
+}
+.vi-tabs a:hover { color: var(--ink); }
+.vi-tabs a.active { color: var(--brand1); border-bottom-color: var(--brand1); }
+.vi-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--ink);
+  border: 1px solid var(--line); background: var(--panel);
+}
+.vi-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.vi-pill .dot.demo { background: var(--warn); }
 
-main {
-  max-width: 1020px;
-  padding: 92px 24px 40px;
+/* Page header */
+.vi-head {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 16px; margin: 4px 0 24px;
 }
+.vi-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
+.vi-crumb { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.muted { color: var(--muted); }
 
-/* Big headline, grey sub line */
-main > h1 {
-  font-size: clamp(36px, 6vw, 64px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  margin: 0 0 12px;
-  color: var(--ink);
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
+/* Stat cards */
+.vi-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.vi-stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 20px;
 }
-main > h1::before { content: none; }
-.sub {
-  font-size: clamp(17px, 2.2vw, 21px);
-  line-height: 1.38;
-  color: var(--muted);
-  margin: 0 0 32px;
-}
+.vi-stat h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.vi-stat .big { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.vi-stat .big.small { font-size: 22px; line-height: 1.4; word-break: break-word; }
+.vi-stat p { margin: 4px 0 14px; font-size: 14px; color: var(--muted); }
+.vi-stat .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 
-/* Tiles */
-.help,
-.toolbar,
-main > details:not(.help),
-.card {
-  background: var(--panel);
-  border: none;
-  border-radius: var(--r-md);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+/* Two-column layout */
+.vi-grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 20px; align-items: start; }
+.vi-left { position: sticky; top: 76px; display: grid; gap: 20px; }
+.vi-right { display: grid; gap: 20px; min-width: 0; }
+.vi-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 20px;
 }
-.help { padding: 16px 24px; }
-.help summary { font-size: 17px; font-weight: 600; color: var(--brand1); }
-.legend { font-size: 15px; gap: 12px; }
-.toolbar { padding: 14px 20px; margin: 16px 0; }
-main > details:not(.help) { padding: 20px 24px; margin: 16px 0; }
-main > details:not(.help) > summary {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
+.vi-card h2, .vi-h2 { font-size: 17px; font-weight: 600; margin: 0 0 14px; letter-spacing: -0.01em; }
+.vi-cardhead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.vi-cardhead h2 { margin: 0; }
 
-/* Summary numbers (they are styled inline in page.tsx, so override with !important) */
-main > div[style*="display: flex"] { gap: 12px !important; margin: 24px 0 !important; }
-main > div[style*="display: flex"] > div {
-  background: var(--panel) !important;
-  border: none !important;
-  border-radius: var(--r-md) !important;
-  padding: 18px 20px !important;
-  box-shadow: none !important;
-}
-main > div[style*="display: flex"] > div > div:first-child {
-  font-size: 32px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.03em;
-}
-
-/* Upload tile */
+/* Upload area */
 .drop {
-  padding: 56px 24px;
-  margin: 24px 0;
-  background: var(--panel);
-  border: 1.5px dashed var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  color: var(--muted);
-  font-size: 17px;
+  background: var(--bg1); border: 1.5px dashed var(--line); border-radius: 12px;
+  padding: 28px 16px; margin: 0; box-shadow: none; color: var(--ink); font-size: 14px;
 }
 .drop::before {
-  content: "↑";
-  width: 56px; height: 56px; line-height: 54px;
-  font-size: 26px; font-weight: 600;
-  color: #fff;
-  background: var(--brand1);
-  animation: none;
+  content: "⬆"; width: auto; height: auto; line-height: 1; margin: 0 auto 10px;
+  font-size: 30px; color: var(--muted); background: none; animation: none;
 }
-.drop:hover { border-color: var(--brand1); }
-.drop.over { transform: none; background: rgba(0, 113, 227, 0.08); border-color: var(--brand1); }
+.drop:hover, .drop.over { border-color: var(--brand1); background: color-mix(in srgb, var(--brand1) 7%, transparent); transform: none; }
 
-/* Pill buttons */
+/* Active invoice list */
+.vi-queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 52vh; overflow: auto; }
+.vi-q {
+  display: flex; gap: 12px; padding: 10px; border: 1px solid var(--line);
+  border-radius: 10px; text-decoration: none; color: inherit;
+}
+.vi-q:hover { border-color: var(--brand1); }
+.vi-q img.thumb {
+  width: 56px; height: 72px; max-height: 72px; object-fit: cover;
+  border-radius: 6px; border: 1px solid var(--line); flex: none;
+}
+.vi-q .thumb.pdf {
+  width: 56px; height: 72px; flex: none; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--bg1);
+  font-size: 12px; font-weight: 700; color: var(--muted);
+}
+.vi-q .meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.vi-q .meta b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vi-q .meta small { font-size: 12px; color: var(--muted); }
+.vi-q .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--brand1); border-radius: 999px; }
+.bar i.full { width: 100%; }
+.bar i.q { width: 0; }
+.bar i.run { width: 40%; animation: vi-run 1.1s ease-in-out infinite; }
+@keyframes vi-run { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+
+/* Chips */
+.chip {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted);
+}
+.chip.good { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.chip.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.chip.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.chip.info { background: color-mix(in srgb, var(--brand1) 14%, transparent); color: var(--brand1); }
+
+/* Empty state, invoice cards, help */
+.vi-empty {
+  display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
+  padding: 40px 20px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted);
+  background: var(--panel);
+}
+.vi-empty b { color: var(--ink); font-size: 16px; }
+.vi-invwrap { margin-bottom: 16px; }
+.vi-invwrap:last-child { margin-bottom: 0; }
+.help { padding: 14px 20px; }
+.help summary { font-size: 15px; font-weight: 600; color: var(--brand1); }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* Buttons: rounded rectangles, like the mock-up */
 button {
-  font-size: 15px;
-  font-weight: 500;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 980px;
-  background: var(--btn-bg);
-  color: var(--ink);
-  box-shadow: none;
+  font-size: 14px; font-weight: 500; padding: 8px 14px;
+  border-radius: 8px; border: 1px solid var(--line);
+  background: var(--btn-bg); color: var(--ink); box-shadow: none;
 }
 button:hover:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-  background: rgba(0, 113, 227, 0.14);
-  color: var(--brand1);
+  transform: none; box-shadow: none;
+  background: color-mix(in srgb, var(--brand1) 8%, var(--panel)); color: var(--ink); border-color: var(--brand1);
 }
-button.primary { background: var(--brand1); color: #fff; box-shadow: none; }
-button.primary:hover:not(:disabled) { background: #0077ed; color: #fff; }
-button:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; }
+button.primary { background: var(--brand1); color: #fff; border-color: var(--brand1); }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--brand1) 88%, #000); color: #fff; }
+button:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand1) 45%, transparent); outline-offset: 2px; }
 
 /* Fields */
-input, select, textarea {
-  font-size: 15px;
-  padding: 9px 12px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-}
-input:focus, select:focus, textarea:focus {
-  outline: none;
-  border-color: var(--brand1);
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.22);
-}
-
-/* Checkbox fix (earlier input styles had squashed it) */
+input, select, textarea { border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 14px; padding: 8px 12px; }
 input[type="checkbox"], input[type="radio"] {
-  appearance: auto;
-  -webkit-appearance: auto;
-  width: 18px; height: 18px; min-width: 18px;
-  padding: 0;
-  margin: 0 8px 0 0;
-  border-radius: 4px;
-  background: initial;
-  box-shadow: none;
-  accent-color: var(--brand1);
-  vertical-align: middle;
-  cursor: pointer;
+  appearance: auto; -webkit-appearance: auto;
+  width: 18px; height: 18px; min-width: 18px; padding: 0; margin: 0 8px 0 0;
+  border-radius: 4px; background: initial; box-shadow: none;
+  accent-color: var(--brand1); vertical-align: middle; cursor: pointer;
 }
 
-/* Banners */
-.banner {
-  background: var(--panel);
-  border: none;
-  border-left: 4px solid var(--warn);
-  border-radius: var(--r-sm);
-}
-
-/* Invoice preview: never huge */
-main img {
-  display: block;
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  max-height: 320px;
-  object-fit: contain;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: #fff;
-}
-main iframe, main embed, main object {
-  display: block;
-  width: 100%;
-  height: min(420px, 55vh);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: #fff;
-}
-
-/* History table */
-table { font-size: 15px; }
-table th { font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+/* Tables */
+table { font-size: 14px; color: var(--ink); }
+table th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--line); }
 table td { border-bottom: 1px solid var(--line); }
-table tbody tr:hover { background: rgba(0, 113, 227, 0.05); }
+table tbody tr:hover { background: color-mix(in srgb, var(--brand1) 5%, transparent); }
 
-/* Motion */
-.card { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+/* Footer */
+.vi-foot { text-align: center; font-size: 12px; color: var(--muted); padding: 32px 0 8px; }
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .vi-stats { grid-template-columns: repeat(2, 1fr); }
+  .vi-grid { grid-template-columns: 1fr; }
+  .vi-left { position: static; }
+  .vi-tabs { display: none; }
+  .vi-nav-in { justify-content: space-between; }
 }
-
-@media (max-width: 734px) {
-  main { padding: 80px 16px 24px; }
-  .toolbar { flex-direction: column; align-items: stretch; }
-  .drop { padding: 40px 16px; }
+@media (max-width: 560px) {
+  .vi-stats { grid-template-columns: 1fr; }
+  main { padding: 20px 14px 32px; }
 }

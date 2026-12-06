@@ -25,14 +25,12 @@ const known = (x: Extraction, source: KnownInvoice["source"], label: string, has
 const money = (c: number | null | undefined) =>
   c == null ? "—" : (c / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const statCard: React.CSSProperties = {
-  flex: "1 1 140px",
-  border: "1px solid rgba(128,128,128,0.35)",
-  borderRadius: 10,
-  padding: "10px 14px",
-};
-const statNum: React.CSSProperties = { fontSize: 24, fontWeight: 700, lineHeight: 1.2 };
-const statLabel: React.CSSProperties = { fontSize: 12, opacity: 0.7 };
+const fmtSize = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+const stateLabel = (s: string) =>
+  (({ queued: "Queued", extracting: "Reading…", done: "Read", failed: "Failed" }) as Record<string, string>)[s] ?? s;
+const stateChip = (s: string) =>
+  (({ queued: "", extracting: "info", done: "good", failed: "bad" }) as Record<string, string>)[s] ?? "";
 
 export default function Page() {
   const [items, setItems] = useState<Item[]>([]);
@@ -148,6 +146,8 @@ export default function Page() {
   const rejectedCount = decisions.filter((d) => d.decision === "rejected").length;
   const withWarnings = decisions.filter((d) => d.decision === "approved" && d.acknowledgedCodes.length > 0).length;
   const edited = decisions.filter((d) => d.editedFields.length > 0).length;
+  const decided = approvedCount + rejectedCount;
+  const approvalRate = decided ? `${Math.round((approvedCount / decided) * 100)}%` : "—";
   const demo = items.some((i) => i.mode === "demo");
 
   const approvedValue = useMemo(() => {
@@ -170,121 +170,224 @@ export default function Page() {
   }, [decisions, query, statusFilter]);
 
   return (
-    <main>
-      <h1>Invoice Checker</h1>
-      <p className="sub">Upload supplier invoices. See what was read, and what is safe to approve.</p>
-
-      <details className="help">
-        <summary>How the checks work</summary>
-        <div className="legend">
-          <span><b>✓ Looks safe</b>: all required fields found, lines and totals add up, dates make sense, not a duplicate. One click to approve.</span>
-          <span><b>⚠ Needs a human look</b>: something is uncertain (blurry scan, ambiguous date, low confidence). You must tick that you compared it with the document.</span>
-          <span><b>✕ Do not approve yet</b>: something is wrong (missing field, maths does not add up, duplicate, credit note). Correct the fields to match the document or reject.</span>
-          <span>The AI only reads the page. The checks are plain rules, not AI opinions. Fields you change are recorded.</span>
+    <>
+      <nav className="vi-nav">
+        <div className="vi-nav-in">
+          <span className="vi-logo">🧾</span>
+          <span className="vi-brand">Invoice Checker</span>
+          <div className="vi-tabs">
+            <a className="active" href="#top">Overview</a>
+            <a href="#upload">Upload</a>
+            <a href="#invoices">Invoices</a>
+            <a href="#history">History</a>
+          </div>
+          <span className="vi-pill">
+            <i className={`dot${demo ? " demo" : ""}`} />
+            {demo ? "Demo data, no AI" : "AI reads · rules decide"}
+          </span>
         </div>
-      </details>
+      </nav>
 
-      <div
-        className={`drop${over ? " over" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); void addFiles(e.dataTransfer.files); }}
-      >
-        <p style={{ margin: "0 0 10px" }}>Drop PDF, PNG, JPEG or WebP invoices here (max 4 MB each)</p>
-        <button className="primary" onClick={() => inputRef.current?.click()}>Choose files</button>
-        <input ref={inputRef} type="file" hidden multiple accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = ""; }} />
-      </div>
+      <main id="top">
+        <header className="vi-head">
+          <div>
+            <h1>Invoice Checker &amp; Verification</h1>
+            <p className="vi-crumb">Home / Invoice Checker</p>
+          </div>
+          <div className="row">
+            <button className="primary" onClick={() => inputRef.current?.click()}>↑ Upload invoices</button>
+            <button onClick={exportCsv} disabled={decisions.length === 0}>Export CSV</button>
+          </div>
+        </header>
 
-      {needCode && (
-        <div className="banner row">
-          <label>This demo needs an access code: <input style={{ width: 160 }} value={code} onChange={(e) => setCode(e.target.value)} /></label>
-          <button onClick={() => { setNeedCode(false); setItems((c) => c.map((i) => (i.state === "failed" ? { ...i, state: "queued", error: undefined } : i))); }}>Retry failed</button>
-        </div>
-      )}
-      {demo && <div className="banner">Demo mode: results for the bundled sample files are canned, not read by AI.</div>}
-
-      {/* Summary strip */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, margin: "16px 0" }}>
-        <div style={statCard}><div style={statNum}>{items.length}</div><div style={statLabel}>Invoices this session</div></div>
-        <div style={statCard}><div style={{ ...statNum, color: "#1a9d4b" }}>{approvedCount}</div><div style={statLabel}>Approved</div></div>
-        <div style={statCard}><div style={{ ...statNum, color: "#d33" }}>{rejectedCount}</div><div style={statLabel}>Rejected</div></div>
-        <div style={statCard}><div style={{ ...statNum, color: "#d98a00" }}>{withWarnings}</div><div style={statLabel}>Approved after a warning</div></div>
-        <div style={statCard}><div style={statNum}>{edited}</div><div style={statLabel}>Decisions with edited fields</div></div>
-        <div style={{ ...statCard, flex: "2 1 220px" }}><div style={{ ...statNum, fontSize: 18 }}>{approvedValue}</div><div style={statLabel}>Total value approved</div></div>
-      </div>
-
-      <div className="toolbar">
-        <span className="sub" style={{ margin: 0 }}>
-          {items.length} in this session · {approvedCount} approved on this browser
-        </span>
-        <span className="row">
-          <button onClick={exportCsv} disabled={decisions.length === 0}>Export decisions (CSV)</button>
-          <button onClick={clearHistory} disabled={decisions.length === 0}>Clear history</button>
-          {cleared && cleared.length > 0 && (
-            <button className="primary" onClick={undoClear}>Undo clear ({cleared.length})</button>
-          )}
-        </span>
-      </div>
-
-      {/* History panel */}
-      <details style={{ margin: "12px 0" }} open={decisions.length > 0}>
-        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Decision history ({decisions.length})</summary>
-        {decisions.length === 0 ? (
-          <p className="sub">
-            No decisions yet. Approve or reject an invoice and it will appear here.
-            {cleared && cleared.length > 0 ? " History was cleared: use “Undo clear” above to bring it back." : ""}
-          </p>
-        ) : (
-          <div style={{ marginTop: 8 }}>
-            <div className="row" style={{ marginBottom: 8 }}>
-              <input style={{ width: 240 }} placeholder="Search vendor, number or file" value={query} onChange={(e) => setQuery(e.target.value)} />
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "approved" | "rejected")}>
-                <option value="all">All</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-              </select>
-            </div>
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-                <thead>
-                  <tr style={{ textAlign: "left", borderBottom: "1px solid rgba(128,128,128,0.4)" }}>
-                    <th style={{ padding: 6 }}>When</th>
-                    <th style={{ padding: 6 }}>Decision</th>
-                    <th style={{ padding: 6 }}>Vendor</th>
-                    <th style={{ padding: 6 }}>Invoice no.</th>
-                    <th style={{ padding: 6, textAlign: "right" }}>Total</th>
-                    <th style={{ padding: 6 }}>Notes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {history.map((d) => (
-                    <tr key={d.id} style={{ borderBottom: "1px solid rgba(128,128,128,0.2)" }}>
-                      <td style={{ padding: 6, whiteSpace: "nowrap" }}>{new Date(d.at).toLocaleString()}</td>
-                      <td style={{ padding: 6, fontWeight: 600, color: d.decision === "approved" ? "#1a9d4b" : "#d33" }}>
-                        {d.decision === "approved" ? "✓ Approved" : "✕ Rejected"}
-                      </td>
-                      <td style={{ padding: 6 }}>{d.vendorName ?? "?"}</td>
-                      <td style={{ padding: 6 }}>{d.invoiceNumber ?? "?"}</td>
-                      <td style={{ padding: 6, textAlign: "right", whiteSpace: "nowrap" }}>{d.currency ?? ""} {money(d.totalCents)}</td>
-                      <td style={{ padding: 6, fontSize: 12, opacity: 0.8 }}>
-                        {d.editedFields.length > 0 ? `Edited: ${d.editedFields.join(", ")}. ` : ""}
-                        {d.acknowledgedCodes.length > 0 ? `Warnings acknowledged: ${d.acknowledgedCodes.join(", ")}.` : ""}
-                      </td>
-                    </tr>
-                  ))}
-                  {history.length === 0 && (
-                    <tr><td colSpan={6} style={{ padding: 10, opacity: 0.7 }}>Nothing matches your search.</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+        {needCode && (
+          <div className="banner row">
+            <label>This demo needs an access code: <input style={{ width: 160 }} value={code} onChange={(e) => setCode(e.target.value)} /></label>
+            <button onClick={() => { setNeedCode(false); setItems((c) => c.map((i) => (i.state === "failed" ? { ...i, state: "queued", error: undefined } : i))); }}>Retry failed</button>
           </div>
         )}
-      </details>
+        {demo && <div className="banner">Demo mode: results for the bundled sample files are canned, not read by AI.</div>}
 
-      {items.map((it) => (
-        <InvoiceCard key={it.id} item={it} known={knownFor(it.id)} onPatch={patch} onApprove={(id, v) => decide(id, "approved", v)} onReject={(id) => decide(id, "rejected")} onUndo={undo} onRetry={retry} onRemove={remove} />
-      ))}
-    </main>
+        <section className="vi-stats">
+          <div className="vi-stat">
+            <h3>Invoices this session</h3>
+            <div className="big">{items.length}</div>
+            <p>Read by the AI</p>
+            <div className="foot"><span>{busy ? "Reading now…" : "Idle"}</span><span className="chip">{decisions.length} saved</span></div>
+          </div>
+          <div className="vi-stat">
+            <h3>Approved value</h3>
+            <div className="big small">{approvedValue}</div>
+            <p>Total of approved invoices</p>
+            <div className="foot"><span>On this browser</span><span className="chip good">{approvedCount} approved</span></div>
+          </div>
+          <div className="vi-stat">
+            <h3>Approval rate</h3>
+            <div className="big">{approvalRate}</div>
+            <p>Approved out of decided</p>
+            <div className="foot"><span>{decided} decided</span><span className="chip bad">{rejectedCount} rejected</span></div>
+          </div>
+          <div className="vi-stat">
+            <h3>Needed a human look</h3>
+            <div className="big">{withWarnings}</div>
+            <p>Approved after a warning</p>
+            <div className="foot"><span>Fields corrected</span><span className="chip warn">{edited} edited</span></div>
+          </div>
+        </section>
+
+        <div className="vi-grid">
+          <aside className="vi-left">
+            <section id="upload" className="vi-card">
+              <h2>Drag &amp; drop invoice upload</h2>
+              <div
+                className={`drop${over ? " over" : ""}`}
+                onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+                onDragLeave={() => setOver(false)}
+                onDrop={(e) => { e.preventDefault(); setOver(false); void addFiles(e.dataTransfer.files); }}
+              >
+                <p style={{ margin: "0 0 4px" }}>Drag and drop invoice PDF or image here</p>
+                <p className="muted" style={{ margin: "0 0 12px", fontSize: 13 }}>PDF, PNG, JPEG, WebP · up to 4 MB each</p>
+                <button onClick={() => inputRef.current?.click()}>Browse files</button>
+                <input ref={inputRef} type="file" hidden multiple accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = ""; }} />
+              </div>
+            </section>
+
+            <section className="vi-card">
+              <h2>Active invoices <span className="chip">{items.length}</span></h2>
+              {items.length === 0 ? (
+                <p className="muted" style={{ margin: 0 }}>Nothing uploaded yet.</p>
+              ) : (
+                <ul className="vi-queue">
+                  {items.map((it) => (
+                    <li key={it.id}>
+                      <a className="vi-q" href={`#inv-${it.id}`}>
+                        {it.file.type.startsWith("image/") ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className="thumb" src={it.url} alt="" />
+                        ) : (
+                          <span className="thumb pdf">PDF</span>
+                        )}
+                        <span className="meta">
+                          <b>{it.file.name}</b>
+                          <small>{fmtSize(it.file.size)}</small>
+                          <span className="bar"><i className={it.state === "extracting" ? "run" : it.state === "queued" ? "q" : "full"} /></span>
+                          {it.x && (
+                            <small>
+                              {it.x.vendor_name ?? "Vendor not found"} · {it.x.invoice_date ?? "no date"} · {String(it.x.total ?? "—")}
+                            </small>
+                          )}
+                          <span className="chips">
+                            <span className={`chip ${stateChip(it.state)}`}>{stateLabel(it.state)}</span>
+                            {it.decision && (
+                              <span className={`chip ${it.decision.decision === "approved" ? "good" : "bad"}`}>
+                                {it.decision.decision === "approved" ? "Approved" : "Rejected"}
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </aside>
+
+          <div className="vi-right">
+            <details className="help">
+              <summary>How the checks work</summary>
+              <div className="legend">
+                <span><b>✓ Looks safe</b>: all required fields found, lines and totals add up, dates make sense, not a duplicate. One click to approve.</span>
+                <span><b>⚠ Needs a human look</b>: something is uncertain (blurry scan, ambiguous date, low confidence). You must tick that you compared it with the document.</span>
+                <span><b>✕ Do not approve yet</b>: something is wrong (missing field, maths does not add up, duplicate, credit note). Correct the fields to match the document or reject.</span>
+                <span>The AI only reads the page. The checks are plain rules, not AI opinions. Fields you change are recorded.</span>
+              </div>
+            </details>
+
+            <section id="invoices">
+              <h2 className="vi-h2">Parsed invoices</h2>
+              {items.length === 0 ? (
+                <div className="vi-empty">
+                  <b>No invoices yet</b>
+                  <span>Upload an invoice and its extracted fields, checks and approval controls will appear here.</span>
+                </div>
+              ) : (
+                items.map((it) => (
+                  <div key={it.id} id={`inv-${it.id}`} className="vi-invwrap">
+                    <InvoiceCard item={it} known={knownFor(it.id)} onPatch={patch} onApprove={(id, v) => decide(id, "approved", v)} onReject={(id) => decide(id, "rejected")} onUndo={undo} onRetry={retry} onRemove={remove} />
+                  </div>
+                ))
+              )}
+            </section>
+
+            <section id="history" className="vi-card">
+              <div className="vi-cardhead">
+                <h2>Decision history <span className="chip">{decisions.length}</span></h2>
+                <div className="row">
+                  <button onClick={exportCsv} disabled={decisions.length === 0}>Export CSV</button>
+                  <button onClick={clearHistory} disabled={decisions.length === 0}>Clear history</button>
+                  {cleared && cleared.length > 0 && (
+                    <button className="primary" onClick={undoClear}>Undo clear ({cleared.length})</button>
+                  )}
+                </div>
+              </div>
+              {decisions.length === 0 ? (
+                <p className="muted" style={{ margin: 0 }}>
+                  No decisions yet. Approve or reject an invoice and it will appear here.
+                  {cleared && cleared.length > 0 ? " History was cleared: use “Undo clear” to bring it back." : ""}
+                </p>
+              ) : (
+                <>
+                  <div className="row" style={{ marginBottom: 12 }}>
+                    <input style={{ width: 260 }} placeholder="Search vendor, number or file" value={query} onChange={(e) => setQuery(e.target.value)} />
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "approved" | "rejected")}>
+                      <option value="all">All</option>
+                      <option value="approved">Approved</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                  </div>
+                  <div style={{ overflowX: "auto" }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                      <thead>
+                        <tr style={{ textAlign: "left" }}>
+                          <th style={{ padding: 8 }}>When</th>
+                          <th style={{ padding: 8 }}>Decision</th>
+                          <th style={{ padding: 8 }}>Vendor</th>
+                          <th style={{ padding: 8 }}>Invoice no.</th>
+                          <th style={{ padding: 8, textAlign: "right" }}>Total</th>
+                          <th style={{ padding: 8 }}>Notes</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {history.map((d) => (
+                          <tr key={d.id}>
+                            <td style={{ padding: 8, whiteSpace: "nowrap" }}>{new Date(d.at).toLocaleString()}</td>
+                            <td style={{ padding: 8 }}>
+                              <span className={`chip ${d.decision === "approved" ? "good" : "bad"}`}>{d.decision === "approved" ? "Approved" : "Rejected"}</span>
+                            </td>
+                            <td style={{ padding: 8 }}>{d.vendorName ?? "?"}</td>
+                            <td style={{ padding: 8 }}>{d.invoiceNumber ?? "?"}</td>
+                            <td style={{ padding: 8, textAlign: "right", whiteSpace: "nowrap" }}>{d.currency ?? ""} {money(d.totalCents)}</td>
+                            <td style={{ padding: 8, fontSize: 12, opacity: 0.8 }}>
+                              {d.editedFields.length > 0 ? `Edited: ${d.editedFields.join(", ")}. ` : ""}
+                              {d.acknowledgedCodes.length > 0 ? `Warnings acknowledged: ${d.acknowledgedCodes.join(", ")}.` : ""}
+                            </td>
+                          </tr>
+                        ))}
+                        {history.length === 0 && (
+                          <tr><td colSpan={6} style={{ padding: 12, opacity: 0.7 }}>Nothing matches your search.</td></tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
+        </div>
+
+        <footer className="vi-foot">The AI reads the invoice. Plain rules decide what is safe to approve. A clerk makes the final click.</footer>
+      </main>
+    </>
   );
 }

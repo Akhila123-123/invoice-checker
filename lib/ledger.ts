@@ -36,7 +36,24 @@ const esc = (v: unknown) => {
 };
 
 export function decisionsToCsv(d: Decision[]): string {
-  const head = ["decided_at", "decision", "file", "vendor", "invoice_number", "invoice_date", "total", "currency", "edited_fields", "acknowledged_warnings"];
-  const rows = d.map((x) => [x.at, x.decision, x.fileName, x.vendorName, x.invoiceNumber, x.invoiceDate, x.totalCents == null ? "" : (x.totalCents / 100).toFixed(2), x.currency, x.editedFields.join(";"), x.acknowledgedCodes.join(";")]);
+  const head = [
+    "decided_at", "decision", "verdict", "reasons", "rejection_note", "file", "vendor", "invoice_number",
+    "invoice_date", "total", "currency", "edited_fields", "acknowledged_warnings",
+  ];
+  const rows = d.map((x) => [
+    x.at,
+    x.decision,
+    x.verdict ?? "",
+    (x.reasons ?? []).join(" | "),
+    x.note ?? "",
+    x.fileName,
+    x.vendorName,
+    x.invoiceNumber,
+    x.invoiceDate,
+    x.totalCents == null ? "" : (x.totalCents / 100).toFixed(2),
+    x.currency,
+    x.editedFields.join(";"),
+    x.acknowledgedCodes.join(";"),
+  ]);
   return [head, ...rows].map((r) => r.map(esc).join(",")).join("\n");
 }

@@ -82,4 +82,10 @@ export interface Decision {
   currency: string | null;
   editedFields: string[];
   acknowledgedCodes: string[];
+  /** What the checks said when the clerk decided: ready, review or blocked. Older records do not have it. */
+  verdict?: Status;
+  /** Plain-language reasons from the checks at the time of the decision. */
+  reasons?: string[];
+  /** Free-text reason the clerk typed when rejecting. */
+  note?: string;
 }
